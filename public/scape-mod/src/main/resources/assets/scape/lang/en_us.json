@@ -1,0 +1,17 @@
+{
+  "gui.scape.title": "SCape Manager",
+  "gui.scape.subtitle": "Client-Side Capes & Auto Elytra Converter",
+  "gui.scape.button.tooltip": "Open SCape Cape Manager",
+  "gui.scape.add": "Add Cape (.png)",
+  "gui.scape.folder": "Open Folder",
+  "gui.scape.reload": "Refresh",
+  "gui.scape.equip": "Equip Cape",
+  "gui.scape.unequip": "Unequip",
+  "gui.scape.remove": "Remove",
+  "gui.scape.back": "Done",
+  "gui.scape.view.cape": "Cape",
+  "gui.scape.view.elytra": "Elytra",
+  "gui.scape.view.sheet": "Sheet",
+  "gui.scape.drop_hint": "Drop any .png cape here (Minecraft, SkinMC, or LabyMod)",
+  "gui.scape.empty": "No capes found. Click 'Add Cape (.png)' or drag a file here."
+}

@@ -1,0 +1,6 @@
+{
+  "name": "SCape Mod Studio",
+  "description": "Ultra-lightweight client-side Fabric cape mod for Minecraft 26.2 with automatic LabyMod to Elytra conversion, SkinMC and original cape support, and GitHub CI build export.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

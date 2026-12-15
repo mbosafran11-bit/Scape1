@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "scape",
+  "version": "${version}",
+  "name": "SCape Mod",
+  "description": "Zero-overhead client-side cape manager for Minecraft 26.2. Supports Original Minecraft, SkinMC, and LabyMod (laby.net) capes with automatic Elytra conversion.",
+  "authors": [
+    "SCape"
+  ],
+  "license": "MIT",
+  "icon": "assets/scape/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "com.scape.SCapeClient"
+    ]
+  },
+  "mixins": [
+    "scape.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.19.3",
+    "fabric-api": "*",
+    "minecraft": "~26.2",
+    "java": ">=25"
+  }
+}
