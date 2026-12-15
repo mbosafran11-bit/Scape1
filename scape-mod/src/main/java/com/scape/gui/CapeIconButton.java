@@ -65,8 +65,8 @@ public class CapeIconButton extends AbstractWidget {
     }
 
     @Override
-    protected void onClick(MouseButtonEvent event, boolean doubleClick) {
-        Minecraft.getInstance().setScreen(new SCapeScreen(parentScreen));
+    public void onClick(MouseButtonEvent event, boolean doubleClick) {
+        Minecraft.getInstance().gui.setScreen(new SCapeScreen(parentScreen));
     }
 
     @Override

@@ -488,7 +488,7 @@ public class SCapeScreen extends Screen {
     @Override
     public void onClose() {
         clearPreview();
-        Minecraft.getInstance().setScreen(parent);
+        Minecraft.getInstance().gui.setScreen(parent);
     }
 
     private static void drawBorder(GuiGraphicsExtractor g, int x, int y, int w, int h, int color) {
