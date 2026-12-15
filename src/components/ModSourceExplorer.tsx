@@ -1,4 +1,4 @@
-import { Check, Copy, FileCode2, FileImage, FileText } from 'lucide-react';
+import { Check, Copy, Download, FileCode2, FileImage, FileText } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
 export interface ModManifestEntry {
@@ -63,6 +63,19 @@ export function ModSourceExplorer({ manifest }: ModSourceExplorerProps) {
     setTimeout(() => setCopied(false), 1500);
   };
 
+  const handleDownloadFile = async () => {
+    if (!selectedEntry) return;
+    const response = await fetch(`/scape-mod/${selectedEntry.fetchPath ?? selectedEntry.path}`);
+    if (!response.ok) return;
+    const blob = await response.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = selectedEntry.path.split('/').pop() ?? 'file';
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 rounded-xl border border-slate-800 bg-[#111827] overflow-hidden">
       <div className="lg:col-span-4 border-b lg:border-b-0 lg:border-r border-slate-800 bg-[#0d131f] p-3">
@@ -106,15 +119,27 @@ export function ModSourceExplorer({ manifest }: ModSourceExplorerProps) {
       <div className="lg:col-span-8 flex flex-col bg-[#090d15]">
         <div className="flex items-center justify-between gap-3 border-b border-slate-800 px-4 py-2.5">
           <span className="truncate font-mono text-xs text-slate-300">{selectedPath || 'Select a file'}</span>
-          {selectedEntry && !selectedEntry.binary && (
-            <button
-              type="button"
-              onClick={handleCopy}
-              className="inline-flex items-center gap-1.5 rounded-md border border-slate-700 bg-slate-800/80 px-2.5 py-1 text-xs text-slate-200 hover:bg-slate-700 whitespace-nowrap shrink-0 cursor-pointer"
-            >
-              {copied ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
-              {copied ? 'Copied' : 'Copy'}
-            </button>
+          {selectedEntry && (
+            <div className="flex items-center gap-2 shrink-0">
+              {!selectedEntry.binary && (
+                <button
+                  type="button"
+                  onClick={handleCopy}
+                  className="inline-flex items-center gap-1.5 rounded-md border border-slate-700 bg-slate-800/80 px-2.5 py-1 text-xs text-slate-200 hover:bg-slate-700 whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  {copied ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
+                  {copied ? 'Copied' : 'Copy'}
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={handleDownloadFile}
+                className="inline-flex items-center gap-1.5 rounded-md border border-slate-700 bg-slate-800/80 px-2.5 py-1 text-xs text-slate-200 hover:bg-slate-700 whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                <Download className="h-3.5 w-3.5" />
+                Download
+              </button>
+            </div>
           )}
         </div>
 

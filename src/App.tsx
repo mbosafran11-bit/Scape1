@@ -426,25 +426,32 @@ export default function App() {
           </div>
 
           {buildYml && (
-            <div className="rounded-lg border border-slate-800 bg-[#090d15] overflow-hidden">
-              <div className="flex items-center justify-between border-b border-slate-800 px-4 py-2">
-                <span className="font-mono text-xs text-slate-300">.github/workflows/build.yml</span>
-                <button
-                  type="button"
-                  onClick={async () => {
-                    await navigator.clipboard.writeText(buildYml);
-                    setCopiedYml(true);
-                    setTimeout(() => setCopiedYml(false), 1500);
-                  }}
-                  className="inline-flex items-center gap-1.5 rounded border border-slate-700 bg-slate-800 px-2.5 py-1 text-xs text-slate-200 hover:bg-slate-700 cursor-pointer whitespace-nowrap shrink-0"
-                >
-                  {copiedYml ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
-                  {copiedYml ? 'Copied' : 'Copy build.yml'}
-                </button>
+            <div className="space-y-2.5">
+              <p className="text-xs text-slate-400">
+                Uploading files manually on GitHub&apos;s website? Hidden <span className="font-mono text-slate-200">.github</span> folders are often skipped by OS file dialogs — click{' '}
+                <span className="font-semibold text-slate-200">Add file → Create new file</span> on GitHub, type{' '}
+                <span className="font-mono text-amber-300">.github/workflows/build.yml</span> as the path, and paste this workflow:
+              </p>
+              <div className="rounded-lg border border-slate-800 bg-[#090d15] overflow-hidden">
+                <div className="flex items-center justify-between border-b border-slate-800 px-4 py-2">
+                  <span className="font-mono text-xs text-slate-300">.github/workflows/build.yml</span>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      await navigator.clipboard.writeText(buildYml);
+                      setCopiedYml(true);
+                      setTimeout(() => setCopiedYml(false), 1500);
+                    }}
+                    className="inline-flex items-center gap-1.5 rounded border border-slate-700 bg-slate-800 px-2.5 py-1 text-xs text-slate-200 hover:bg-slate-700 cursor-pointer whitespace-nowrap shrink-0"
+                  >
+                    {copiedYml ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
+                    {copiedYml ? 'Copied' : 'Copy build.yml'}
+                  </button>
+                </div>
+                <pre className="max-h-72 overflow-auto p-4 font-mono text-xs leading-relaxed text-slate-200 whitespace-pre">
+                  <code>{buildYml}</code>
+                </pre>
               </div>
-              <pre className="max-h-72 overflow-auto p-4 font-mono text-xs leading-relaxed text-slate-200 whitespace-pre">
-                <code>{buildYml}</code>
-              </pre>
             </div>
           )}
         </section>
