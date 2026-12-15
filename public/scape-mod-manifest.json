@@ -6,24 +6,6 @@
     "binary": false
   },
   {
-    "path": "build.gradle",
-    "fetchPath": "build.gradle",
-    "size": 1336,
-    "binary": false
-  },
-  {
-    "path": "gradle.properties",
-    "fetchPath": "gradle.properties",
-    "size": 290,
-    "binary": false
-  },
-  {
-    "path": "gradle/wrapper/gradle-wrapper.properties",
-    "fetchPath": "gradle/wrapper/gradle-wrapper.properties",
-    "size": 252,
-    "binary": false
-  },
-  {
     "path": "LICENSE",
     "fetchPath": "LICENSE",
     "size": 1066,
@@ -36,9 +18,33 @@
     "binary": false
   },
   {
+    "path": "build.gradle",
+    "fetchPath": "build.gradle",
+    "size": 1336,
+    "binary": false
+  },
+  {
+    "path": "gradle/wrapper/gradle-wrapper.properties",
+    "fetchPath": "gradle/wrapper/gradle-wrapper.properties",
+    "size": 252,
+    "binary": false
+  },
+  {
+    "path": "gradle.properties",
+    "fetchPath": "gradle.properties",
+    "size": 290,
+    "binary": false
+  },
+  {
     "path": "settings.gradle",
     "fetchPath": "settings.gradle",
     "size": 232,
+    "binary": false
+  },
+  {
+    "path": "src/main/java/com/scape/SCapeClient.java",
+    "fetchPath": "src/main/java/com/scape/SCapeClient.java",
+    "size": 2281,
     "binary": false
   },
   {
@@ -50,7 +56,7 @@
   {
     "path": "src/main/java/com/scape/cape/CapeManager.java",
     "fetchPath": "src/main/java/com/scape/cape/CapeManager.java",
-    "size": 12934,
+    "size": 16481,
     "binary": false
   },
   {
@@ -62,25 +68,31 @@
   {
     "path": "src/main/java/com/scape/gui/CapeIconButton.java",
     "fetchPath": "src/main/java/com/scape/gui/CapeIconButton.java",
-    "size": 2796,
+    "size": 2810,
     "binary": false
   },
   {
     "path": "src/main/java/com/scape/gui/SCapeScreen.java",
     "fetchPath": "src/main/java/com/scape/gui/SCapeScreen.java",
-    "size": 20458,
+    "size": 22161,
     "binary": false
   },
   {
     "path": "src/main/java/com/scape/mixin/AbstractClientPlayerMixin.java",
     "fetchPath": "src/main/java/com/scape/mixin/AbstractClientPlayerMixin.java",
-    "size": 926,
+    "size": 966,
     "binary": false
   },
   {
-    "path": "src/main/java/com/scape/SCapeClient.java",
-    "fetchPath": "src/main/java/com/scape/SCapeClient.java",
-    "size": 2188,
+    "path": "src/main/java/com/scape/net/CapeClientNetworking.java",
+    "fetchPath": "src/main/java/com/scape/net/CapeClientNetworking.java",
+    "size": 8046,
+    "binary": false
+  },
+  {
+    "path": "src/main/java/com/scape/net/CapeNetworkPayloads.java",
+    "fetchPath": "src/main/java/com/scape/net/CapeNetworkPayloads.java",
+    "size": 2238,
     "binary": false
   },
   {
@@ -104,7 +116,7 @@
   {
     "path": "src/main/resources/assets/scape/lang/en_us.json",
     "fetchPath": "src/main/resources/assets/scape/lang/en_us.json",
-    "size": 678,
+    "size": 940,
     "binary": false
   },
   {

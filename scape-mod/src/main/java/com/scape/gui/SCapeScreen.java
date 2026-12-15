@@ -1,15 +1,17 @@
 package com.scape.gui;
 
 import com.scape.cape.CapeManager;
-import net.minecraft.util.Util;
+import com.scape.net.CapeClientNetworking;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.Util;
 import org.jetbrains.annotations.Nullable;
 import org.lwjgl.PointerBuffer;
 import org.lwjgl.system.MemoryStack;
@@ -19,8 +21,9 @@ import java.nio.file.Path;
 import java.util.List;
 
 /**
- * In-game SCape Manager screen for adding, previewing (Cape / Auto-Elytra / Sheet),
- * equipping, and removing local client-side capes.
+ * In-game SCape Manager styled cleanly with authentic Minecraft UI chrome,
+ * vanilla button widgets, classic darkened list boxes, live Cape/Elytra preview,
+ * and one-click Paper server upload.
  */
 public class SCapeScreen extends Screen {
 
@@ -45,14 +48,18 @@ public class SCapeScreen extends Screen {
     private Button equipButton;
     private Button unequipButton;
     private Button removeButton;
+    private Button uploadServerButton;
     private Button modeCapeButton;
     private Button modeElytraButton;
     private Button modeSheetButton;
 
     // Layout geometry computed in init()
+    private int contentX, contentW;
     private int listX, listY, listW, listH;
     private int previewX, previewY, previewW, previewH;
-    private static final int ROW_H = 30;
+    private static final int ROW_H = 28;
+    private static final int HEADER_H = 34;
+    private static final int FOOTER_H = 34;
 
     public SCapeScreen(Screen parent) {
         super(Component.translatable("gui.scape.title"));
@@ -64,49 +71,44 @@ public class SCapeScreen extends Screen {
         super.init();
         CapeManager.refreshList();
 
-        int panelW = Math.min(540, this.width - 28);
-        int panelH = Math.min(310, this.height - 32);
-        int panelX = (this.width - panelW) / 2;
-        int panelY = (this.height - panelH) / 2;
+        this.contentW = Math.min(520, this.width - 24);
+        this.contentX = (this.width - contentW) / 2;
+        int bodyTop = HEADER_H + 6;
+        int bodyBottom = this.height - FOOTER_H - 6;
+        int bodyH = Math.max(120, bodyBottom - bodyTop);
 
-        this.listX = panelX + 12;
-        this.listY = panelY + 38;
-        this.listW = Math.max(180, (int) (panelW * 0.44));
-        this.listH = panelH - 82;
+        this.listX = contentX;
+        this.listY = bodyTop;
+        this.listW = (contentW - 12) / 2;
+        this.listH = bodyH - 26;
 
         this.previewX = listX + listW + 12;
-        this.previewY = panelY + 38;
-        this.previewW = panelX + panelW - 12 - previewX;
-        this.previewH = panelH - 110;
+        this.previewY = bodyTop;
+        this.previewW = contentX + contentW - previewX;
+        this.previewH = bodyH - 74;
 
-        // Top-right Done button
-        this.addRenderableWidget(
-            Button.builder(Component.translatable("gui.scape.back"), b -> this.onClose())
-                .bounds(panelX + panelW - 70, panelY + 10, 58, 20)
-                .build()
-        );
-
-        // Left pane bottom buttons: Add, Folder, Refresh
-        int leftBtnY = listY + listH + 8;
-        int addW = Math.max(82, listW - 88);
+        // Left footer buttons: Add Cape, Folder, Refresh
+        int leftBtnY = listY + listH + 6;
+        int addW = Math.max(70, listW - 84);
         this.addRenderableWidget(
             Button.builder(Component.translatable("gui.scape.add"), b -> openNativeFilePicker())
                 .bounds(listX, leftBtnY, addW, 20)
                 .build()
         );
         this.addRenderableWidget(
-            Button.builder(Component.literal("Folder"), b -> Util.getPlatform().openFile(CapeManager.getCapesDir().toFile()))
-                .bounds(listX + addW + 4, leftBtnY, 44, 20)
+            Button.builder(Component.translatable("gui.scape.folder"), b -> Util.getPlatform().openFile(CapeManager.getCapesDir().toFile()))
+                .bounds(listX + addW + 4, leftBtnY, 48, 20)
                 .build()
         );
         this.addRenderableWidget(
             Button.builder(Component.literal("↻"), b -> {
                 CapeManager.refreshList();
                 syncSelection();
-            }).bounds(listX + addW + 52, leftBtnY, 36, 20).build()
+                statusNote = "Refreshed cape list";
+            }).bounds(listX + addW + 56, leftBtnY, 28, 20).build()
         );
 
-        // Preview mode tabs above preview box
+        // Preview mode selector row
         int tabW = (previewW - 8) / 3;
         int tabY = previewY + previewH + 6;
         this.modeCapeButton = this.addRenderableWidget(
@@ -128,9 +130,10 @@ public class SCapeScreen extends Screen {
             }).bounds(previewX + (tabW + 4) * 2, tabY, previewW - (tabW + 4) * 2, 20).build()
         );
 
-        // Action bar below tabs: Equip, Unequip, Remove
-        int actionY = tabY + 26;
-        int equipW = Math.max(78, previewW - 122);
+        // Local equip / unequip / remove row
+        int actionY = tabY + 24;
+        int equipW = Math.max(58, (previewW - 8) / 3);
+        int unequipW = Math.max(58, (previewW - 8) / 3);
         this.equipButton = this.addRenderableWidget(
             Button.builder(Component.translatable("gui.scape.equip"), b -> equipSelected())
                 .bounds(previewX, actionY, equipW, 20)
@@ -139,13 +142,28 @@ public class SCapeScreen extends Screen {
         this.unequipButton = this.addRenderableWidget(
             Button.builder(Component.translatable("gui.scape.unequip"), b -> {
                 CapeManager.unequip();
-                statusNote = "Cape unequipped";
+                statusNote = "Local cape unequipped";
                 updateButtonStates();
-            }).bounds(previewX + equipW + 4, actionY, 58, 20).build()
+            }).bounds(previewX + equipW + 4, actionY, unequipW, 20).build()
         );
         this.removeButton = this.addRenderableWidget(
             Button.builder(Component.translatable("gui.scape.remove"), b -> removeSelected())
-                .bounds(previewX + equipW + 66, actionY, previewW - equipW - 66, 20)
+                .bounds(previewX + equipW + unequipW + 8, actionY, previewW - equipW - unequipW - 8, 20)
+                .build()
+        );
+
+        // Multiplayer upload row (respects Paper server's 1-upload limit)
+        int uploadY = actionY + 24;
+        this.uploadServerButton = this.addRenderableWidget(
+            Button.builder(Component.translatable("gui.scape.upload_server"), b -> uploadSelectedToServer())
+                .bounds(previewX, uploadY, previewW, 20)
+                .build()
+        );
+
+        // Vanilla footer Done button centered at the bottom
+        this.addRenderableWidget(
+            Button.builder(Component.translatable("gui.scape.back"), b -> this.onClose())
+                .bounds(this.width / 2 - 100, this.height - 27, 200, 20)
                 .build()
         );
 
@@ -153,32 +171,46 @@ public class SCapeScreen extends Screen {
     }
 
     @Override
+    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+        super.extractBackground(graphics, mouseX, mouseY, delta);
+
+        // Vanilla header & footer separator lines (Skin Customization / Resource Packs layout)
+        graphics.fill(0, HEADER_H, this.width, HEADER_H + 1, 0x90000000);
+        graphics.fill(0, HEADER_H + 1, this.width, HEADER_H + 2, 0x33FFFFFF);
+        graphics.fill(0, this.height - FOOTER_H - 1, this.width, this.height - FOOTER_H, 0x90000000);
+        graphics.fill(0, this.height - FOOTER_H, this.width, this.height - FOOTER_H + 1, 0x33FFFFFF);
+
+        // Classic darkened translucent list & preview boxes
+        graphics.fill(listX, listY, listX + listW, listY + listH, 0x80000000);
+        drawBorder(graphics, listX, listY, listW, listH, 0xFF808080);
+
+        graphics.fill(previewX, previewY, previewX + previewW, previewY + previewH, 0x80000000);
+        drawBorder(graphics, previewX, previewY, previewW, previewH, 0xFF808080);
+    }
+
+    @Override
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
         super.extractRenderState(graphics, mouseX, mouseY, delta);
 
-        int panelW = Math.min(540, this.width - 28);
-        int panelH = Math.min(310, this.height - 32);
-        int panelX = (this.width - panelW) / 2;
-        int panelY = (this.height - panelH) / 2;
+        // Centered vanilla screen title
+        int titleW = this.font.width(this.title);
+        graphics.text(this.font, this.title, (this.width - titleW) / 2, 10, 0xFFFFFFFF, true);
 
-        // Clean high-contrast slate container
-        graphics.fill(panelX, panelY, panelX + panelW, panelY + panelH, 0xEB10141D);
-        drawBorder(graphics, panelX, panelY, panelW, panelH, 0xFF2B3548);
+        Component sub = (statusNote != null && !statusNote.isEmpty())
+            ? Component.literal(statusNote)
+            : Component.translatable("gui.scape.drop_hint");
+        int subColor = (statusNote != null && !statusNote.isEmpty()) ? 0xFFFFFF55 : 0xFFA0A0A0;
+        String subText = this.font.plainSubstrByWidth(sub.getString(), this.width - 24);
+        int subW = this.font.width(subText);
+        graphics.text(this.font, subText, (this.width - subW) / 2, 22, subColor, false);
 
-        // Title & subtitle
-        graphics.text(this.font, Component.translatable("gui.scape.title"), panelX + 14, panelY + 11, 0xFFF8FAFC, true);
-        graphics.text(this.font, Component.translatable("gui.scape.subtitle"), panelX + 14, panelY + 23, 0xFF94A3B8, false);
-
-        // Left list background & rows
-        graphics.fill(listX, listY, listX + listW, listY + listH, 0xFF0A0D14);
-        drawBorder(graphics, listX, listY, listW, listH, 0xFF232C3D);
-
+        // Left cape list rows
         List<CapeManager.CapeEntry> entries = CapeManager.getEntries();
         if (entries.isEmpty()) {
-            graphics.text(this.font, "No capes added yet.", listX + 10, listY + 16, 0xFF94A3B8, false);
-            graphics.text(this.font, "Click Add Cape or drop .png", listX + 10, listY + 30, 0xFF64748B, false);
+            graphics.text(this.font, "No capes added yet.", listX + 8, listY + 12, 0xFFA0A0A0, false);
+            graphics.text(this.font, "Click Add (.png) or drop file", listX + 8, listY + 25, 0xFF707070, false);
         } else {
-            int visibleRows = Math.max(1, listH / ROW_H);
+            int visibleRows = Math.max(1, (listH - 4) / ROW_H);
             int maxScroll = Math.max(0, entries.size() - visibleRows);
             if (scrollOffset > maxScroll) scrollOffset = maxScroll;
 
@@ -191,46 +223,34 @@ public class SCapeScreen extends Screen {
                 boolean equipped = entry.fileName().equals(activeName);
                 boolean rowHover = mouseX >= listX + 2 && mouseX <= listX + listW - 2 && mouseY >= ry && mouseY < ry + ROW_H - 2;
 
-                int bg = selected ? 0xFF1E293B : (rowHover ? 0xFF141B29 : 0x00000000);
-                if (bg != 0) {
-                    graphics.fill(listX + 2, ry, listX + listW - 2, ry + ROW_H - 2, bg);
-                }
                 if (selected) {
-                    drawBorder(graphics, listX + 2, ry, listW - 4, ROW_H - 2, 0xFFF59E0B);
+                    graphics.fill(listX + 2, ry, listX + listW - 2, ry + ROW_H - 2, 0x99000000);
+                    drawBorder(graphics, listX + 2, ry, listW - 4, ROW_H - 2, 0xFFFFFFFF);
+                } else if (rowHover) {
+                    graphics.fill(listX + 2, ry, listX + listW - 2, ry + ROW_H - 2, 0x33FFFFFF);
                 }
 
-                // Title & format line
-                String name = this.font.plainSubstrByWidth(entry.displayName(), listW - 56);
-                graphics.text(this.font, name, listX + 8, ry + 5, 0xFFF1F5F9, false);
+                String name = this.font.plainSubstrByWidth(entry.displayName(), listW - 46);
+                graphics.text(this.font, name, listX + 7, ry + 4, 0xFFFFFFFF, true);
 
                 String meta = entry.format().displayName() + " · " + entry.sourceWidth() + "x" + entry.sourceHeight();
-                String trimmedMeta = this.font.plainSubstrByWidth(meta, listW - 56);
-                graphics.text(this.font, trimmedMeta, listX + 8, ry + 16, 0xFF94A3B8, false);
+                String trimmedMeta = this.font.plainSubstrByWidth(meta, listW - 46);
+                graphics.text(this.font, trimmedMeta, listX + 7, ry + 15, 0xFFA0A0A0, false);
 
                 if (equipped) {
-                    graphics.text(this.font, "ON", listX + listW - 24, ry + 10, 0xFF22C55E, true);
+                    graphics.text(this.font, "[ON]", listX + listW - 30, ry + 9, 0xFF55FF55, true);
                 }
             }
         }
 
-        // Preview viewport
-        graphics.fill(previewX, previewY, previewX + previewW, previewY + previewH, 0xFF0A0D14);
-        drawBorder(graphics, previewX, previewY, previewW, previewH, 0xFF232C3D);
-
         renderCapePreview(graphics);
-
-        if (statusNote != null && !statusNote.isEmpty()) {
-            graphics.text(this.font, statusNote, panelX + 14, panelY + panelH - 12, 0xFFFBBF24, false);
-        } else {
-            graphics.text(this.font, Component.translatable("gui.scape.drop_hint"), panelX + 14, panelY + panelH - 12, 0xFF64748B, false);
-        }
     }
 
     private void renderCapePreview(GuiGraphicsExtractor graphics) {
         if (previewTexture == null) {
             String msg = "Select a cape to preview";
             int tw = this.font.width(msg);
-            graphics.text(this.font, msg, previewX + (previewW - tw) / 2, previewY + previewH / 2 - 4, 0xFF64748B, false);
+            graphics.text(this.font, msg, previewX + (previewW - tw) / 2, previewY + previewH / 2 - 4, 0xFFA0A0A0, false);
             return;
         }
 
@@ -240,18 +260,16 @@ public class SCapeScreen extends Screen {
         int scale = Math.max(1, sheetW / 64);
 
         if (previewMode == PreviewMode.CAPE) {
-            // Animated subtle breeze sway on the 10x16 front cape panel
-            int capeH = Math.min(previewH - 28, 128);
+            int capeH = Math.min(previewH - 24, 112);
             int capeW = (int) (capeH * (10.0f / 16.0f));
             double t = (System.currentTimeMillis() % 4000L) / 4000.0 * Math.PI * 2.0;
             int swayX = (int) Math.round(Math.sin(t) * 2.0);
             int swayH = (int) Math.round(Math.cos(t * 2.0) * 1.5);
 
             int cx = previewX + (previewW - capeW) / 2 + swayX;
-            int cy = previewY + (previewH - capeH) / 2 - 4;
+            int cy = previewY + (previewH - capeH) / 2 - 5;
 
-            // Subtle drop shadow
-            graphics.fill(cx + 4, cy + 4, cx + capeW + 4, cy + capeH + swayH + 4, 0x55000000);
+            graphics.fill(cx + 3, cy + 3, cx + capeW + 3, cy + capeH + swayH + 3, 0x66000000);
             graphics.blit(
                 RenderPipelines.GUI_TEXTURED,
                 texId,
@@ -261,19 +279,17 @@ public class SCapeScreen extends Screen {
                 10 * scale, 16 * scale,
                 sheetW, sheetH
             );
-            String caption = previewTexture.format().displayName();
+            String caption = this.font.plainSubstrByWidth(previewTexture.format().displayName(), previewW - 10);
             int cw = this.font.width(caption);
-            graphics.text(this.font, caption, previewX + (previewW - cw) / 2, previewY + previewH - 13, 0xFF94A3B8, false);
+            graphics.text(this.font, caption, previewX + (previewW - cw) / 2, previewY + previewH - 12, 0xFFA0A0A0, false);
         } else if (previewMode == PreviewMode.ELYTRA) {
-            // Auto-converted or native Elytra wing pair sampled from (34s, 2s, 10s, 20s)
-            int wingH = Math.min(previewH - 30, 124);
+            int wingH = Math.min(previewH - 24, 110);
             int wingW = (int) (wingH * (10.0f / 20.0f));
-            int gap = 10;
+            int gap = 8;
             int totalW = wingW * 2 + gap;
             int startX = previewX + (previewW - totalW) / 2;
-            int startY = previewY + (previewH - wingH) / 2 - 4;
+            int startY = previewY + (previewH - wingH) / 2 - 5;
 
-            // Left wing & right wing
             graphics.blit(
                 RenderPipelines.GUI_TEXTURED,
                 texId,
@@ -294,18 +310,18 @@ public class SCapeScreen extends Screen {
             );
 
             String caption = previewTexture.elytraAutoGenerated()
-                ? "Auto-converted Elytra (" + sheetW + "x" + sheetH + ")"
+                ? "Auto Elytra (" + sheetW + "x" + sheetH + ")"
                 : "Native Elytra (" + sheetW + "x" + sheetH + ")";
-            int cw = this.font.width(caption);
-            graphics.text(this.font, caption, previewX + (previewW - cw) / 2, previewY + previewH - 13, 0xFF94A3B8, false);
+            String trimmed = this.font.plainSubstrByWidth(caption, previewW - 10);
+            int cw = this.font.width(trimmed);
+            graphics.text(this.font, trimmed, previewX + (previewW - cw) / 2, previewY + previewH - 12, 0xFFA0A0A0, false);
         } else {
-            // Full 2:1 Sheet inspection
-            int drawW = Math.min(previewW - 20, (previewH - 30) * 2);
+            int drawW = Math.min(previewW - 18, (previewH - 24) * 2);
             int drawH = drawW / 2;
             int sx = previewX + (previewW - drawW) / 2;
-            int sy = previewY + (previewH - drawH) / 2 - 4;
+            int sy = previewY + (previewH - drawH) / 2 - 5;
 
-            graphics.fill(sx - 1, sy - 1, sx + drawW + 1, sy + drawH + 1, 0xFF1E293B);
+            graphics.fill(sx - 1, sy - 1, sx + drawW + 1, sy + drawH + 1, 0xFF555555);
             graphics.blit(
                 RenderPipelines.GUI_TEXTURED,
                 texId,
@@ -314,9 +330,9 @@ public class SCapeScreen extends Screen {
                 drawW, drawH,
                 drawW, drawH
             );
-            String caption = "Unified Sheet " + sheetW + "x" + sheetH;
+            String caption = "Sheet " + sheetW + "x" + sheetH;
             int cw = this.font.width(caption);
-            graphics.text(this.font, caption, previewX + (previewW - cw) / 2, previewY + previewH - 13, 0xFF94A3B8, false);
+            graphics.text(this.font, caption, previewX + (previewW - cw) / 2, previewY + previewH - 12, 0xFFA0A0A0, false);
         }
     }
 
@@ -344,7 +360,7 @@ public class SCapeScreen extends Screen {
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
         if (mouseX >= listX && mouseX <= listX + listW && mouseY >= listY && mouseY <= listY + listH) {
-            int visibleRows = Math.max(1, listH / ROW_H);
+            int visibleRows = Math.max(1, (listH - 4) / ROW_H);
             int maxScroll = Math.max(0, CapeManager.getEntries().size() - visibleRows);
             scrollOffset = Math.max(0, Math.min(maxScroll, scrollOffset - (int) Math.signum(scrollY)));
             return true;
@@ -475,11 +491,25 @@ public class SCapeScreen extends Screen {
         }
     }
 
+    private void uploadSelectedToServer() {
+        List<CapeManager.CapeEntry> entries = CapeManager.getEntries();
+        if (selectedIndex >= 0 && selectedIndex < entries.size()) {
+            CapeManager.CapeEntry entry = entries.get(selectedIndex);
+            statusNote = CapeClientNetworking.uploadCapeToServer(entry);
+        }
+    }
+
     private void updateButtonStates() {
         boolean hasSelection = selectedIndex >= 0 && selectedIndex < CapeManager.getEntries().size();
+        boolean serverReady = CapeClientNetworking.canUploadToServer();
+
         equipButton.active = hasSelection;
         removeButton.active = hasSelection;
         unequipButton.active = CapeManager.hasActiveCape();
+        uploadServerButton.active = hasSelection && serverReady;
+        uploadServerButton.setTooltip(Tooltip.create(Component.translatable(
+            serverReady ? "gui.scape.upload_server.tooltip" : "gui.scape.upload_server.offline"
+        )));
         modeCapeButton.active = previewMode != PreviewMode.CAPE;
         modeElytraButton.active = previewMode != PreviewMode.ELYTRA;
         modeSheetButton.active = previewMode != PreviewMode.SHEET;

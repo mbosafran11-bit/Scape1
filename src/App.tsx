@@ -188,15 +188,17 @@ export default function App() {
           <div className="lg:col-span-8 flex flex-col justify-between rounded-xl border border-slate-800 bg-[#111827] p-7">
             <div>
               <p className="text-xs text-slate-400">
-                Minecraft 26.2 · Fabric Loader 0.20.1 · Java 25 · Client-Only
+                Minecraft 26.2 · Fabric 0.20.1 · Paper Plugin · SkinsRestorer Ready · Java 25
               </p>
               <h1 className="mt-3 max-w-2xl text-3xl sm:text-4xl font-bold tracking-tight text-white [text-wrap:balance]">
-                Zero-Impact Client Capes with Automatic LabyMod to Elytra Conversion
+                Zero-Impact Capes for Fabric &amp; Paper with Auto LabyMod to Elytra
               </h1>
               <p className="mt-4 max-w-2xl text-sm leading-relaxed text-slate-300">
-                SCape Mod runs purely on your client with O(1) skin caching and zero per-frame allocations. Drop in
-                Original Minecraft, SkinMC, or LabyMod (<span className="font-mono text-amber-300">22:17</span>) cape
-                files and toggle everything from the transparent Title Screen icon button.
+                SCape runs on both your client and Paper servers with O(1) skin caching, zero per-frame allocations,
+                and full SkinsRestorer compatibility. Equip Original Minecraft, SkinMC, McSkins, or LabyMod (
+                <span className="font-mono text-amber-300">22:17</span>) capes via the vanilla-styled button or{' '}
+                <span className="font-mono text-amber-300">/scape add</span> &amp;{' '}
+                <span className="font-mono text-amber-300">/scape capes</span>.
               </p>
             </div>
 

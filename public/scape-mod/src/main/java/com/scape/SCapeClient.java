@@ -2,6 +2,7 @@ package com.scape;
 
 import com.scape.cape.CapeManager;
 import com.scape.gui.CapeIconButton;
+import com.scape.net.CapeClientNetworking;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.Screens;
@@ -17,6 +18,7 @@ public class SCapeClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         CapeManager.init();
+        CapeClientNetworking.init();
 
         ScreenEvents.AFTER_INIT.register((client, screen, scaledWidth, scaledHeight) -> {
             if (screen instanceof TitleScreen) {
@@ -24,7 +26,7 @@ public class SCapeClient implements ClientModInitializer {
                 int btnX = scaledWidth / 2 + 104;
                 int btnY = scaledHeight / 4 + 48 + 48;
 
-                // Anchor right next to the 3rd wide menu button (Minecraft Realms) when present
+                // Anchor right next to the 3rd wide menu button (Minecraft Realms) like vanilla icon buttons
                 int wideCount = 0;
                 for (AbstractWidget w : widgets) {
                     if (w.getWidth() == 200 && Math.abs(w.getX() - (scaledWidth / 2 - 100)) <= 2) {

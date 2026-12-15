@@ -1,0 +1,13 @@
+# SCape Paper Configuration
+
+# Maximum number of direct PNG uploads each player can keep in their history (default: 1)
+upload-limit: 1
+
+# Maximum PNG file size in bytes (default: 512 KB)
+max-upload-bytes: 524288
+
+# Maximum number of capes stored per player's history (/scape capes)
+max-history: 20
+
+# HTTP download timeout in seconds for laby.net / skinmc.net / mcskins.net links
+download-timeout-seconds: 10

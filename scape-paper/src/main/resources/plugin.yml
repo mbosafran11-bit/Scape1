@@ -1,0 +1,25 @@
+name: SCape
+version: '${version}'
+main: com.scape.paper.SCapePaperPlugin
+api-version: '26.2'
+description: Server-side cape manager with LabyMod/SkinMC/McSkins URL import, player upload limit, cape history GUI, and SkinsRestorer support.
+authors: [SCape]
+softdepend: [SkinsRestorer]
+
+commands:
+  scape:
+    description: Manage your custom cape and cape history
+    usage: /scape <add <url> | capes | remove [slot] | off | reload>
+    aliases: [cape, capes]
+    permission: scape.use
+
+permissions:
+  scape.use:
+    description: Allows players to add, view, and wear SCape capes
+    default: true
+  scape.bypasslimit:
+    description: Bypass the per-player cape upload limit
+    default: op
+  scape.admin:
+    description: Reload SCape Paper plugin configuration
+    default: op

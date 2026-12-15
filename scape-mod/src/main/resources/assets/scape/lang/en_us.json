@@ -1,17 +1,20 @@
 {
   "gui.scape.title": "SCape Manager",
-  "gui.scape.subtitle": "Client-Side Capes & Auto Elytra Converter",
+  "gui.scape.subtitle": "Capes, Auto-Elytra & Server Sync",
   "gui.scape.button.tooltip": "Open SCape Cape Manager",
-  "gui.scape.add": "Add Cape (.png)",
-  "gui.scape.folder": "Open Folder",
+  "gui.scape.add": "Add (.png)",
+  "gui.scape.folder": "Folder",
   "gui.scape.reload": "Refresh",
-  "gui.scape.equip": "Equip Cape",
+  "gui.scape.equip": "Equip",
   "gui.scape.unequip": "Unequip",
   "gui.scape.remove": "Remove",
+  "gui.scape.upload_server": "Upload Cape to Server (1 Max)",
+  "gui.scape.upload_server.tooltip": "Upload selected PNG so everyone on the server sees your cape (limit: 1)",
+  "gui.scape.upload_server.offline": "Join a Paper server running SCape plugin to upload (or use /scape add <url>)",
   "gui.scape.back": "Done",
   "gui.scape.view.cape": "Cape",
   "gui.scape.view.elytra": "Elytra",
   "gui.scape.view.sheet": "Sheet",
   "gui.scape.drop_hint": "Drop any .png cape here (Minecraft, SkinMC, or LabyMod)",
-  "gui.scape.empty": "No capes found. Click 'Add Cape (.png)' or drag a file here."
+  "gui.scape.empty": "No capes found. Click 'Add (.png)' or drag a file here."
 }

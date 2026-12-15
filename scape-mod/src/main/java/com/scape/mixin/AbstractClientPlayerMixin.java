@@ -1,7 +1,6 @@
 package com.scape.mixin;
 
 import com.scape.cape.CapeManager;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.world.entity.player.PlayerSkin;
 import org.spongepowered.asm.mixin.Mixin;
@@ -13,13 +12,14 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class AbstractClientPlayerMixin {
 
     @Inject(method = "getSkin", at = @At("RETURN"), cancellable = true)
-    private void scape$applyClientCape(CallbackInfoReturnable<PlayerSkin> cir) {
-        if (!CapeManager.hasActiveCape()) {
+    private void scape$applyCape(CallbackInfoReturnable<PlayerSkin> cir) {
+        if (!CapeManager.hasAnyCapes()) {
             return;
         }
-        if ((Object) this != Minecraft.getInstance().player) {
-            return;
+        PlayerSkin original = cir.getReturnValue();
+        PlayerSkin modified = CapeManager.getModifiedSkin(((AbstractClientPlayer) (Object) this).getUUID(), original);
+        if (modified != original) {
+            cir.setReturnValue(modified);
         }
-        cir.setReturnValue(CapeManager.getModifiedSkin(cir.getReturnValue()));
     }
 }
