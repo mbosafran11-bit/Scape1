@@ -1,5 +1,5 @@
 import JSZip from 'jszip';
-import { Download, Upload } from 'lucide-react';
+import { Check, Copy, Download, Upload } from 'lucide-react';
 import { DragEvent, useCallback, useEffect, useState } from 'react';
 import { CapePreviewStage } from './components/CapePreviewStage';
 import { MinecraftUiSimulator } from './components/MinecraftUiSimulator';
@@ -20,6 +20,8 @@ export default function App() {
   const [downloadingZip, setDownloadingZip] = useState(false);
   const [zipError, setZipError] = useState<string | null>(null);
   const [dragActive, setDragActive] = useState(false);
+  const [buildYml, setBuildYml] = useState<string>('');
+  const [copiedYml, setCopiedYml] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -35,6 +37,15 @@ export default function App() {
           setCapes(starterResults);
           setSelectedName(starterResults[0]?.name ?? null);
           setLoadingCapes(false);
+          const ymlEntry = manifestRes.find((m) => m.path === '.github/workflows/build.yml');
+          if (ymlEntry) {
+            fetch(`/scape-mod/${ymlEntry.fetchPath ?? ymlEntry.path}`)
+              .then((r) => (r.ok ? r.text() : ''))
+              .then((txt) => {
+                if (!cancelled && txt) setBuildYml(txt);
+              })
+              .catch(() => {});
+          }
         }
       } catch {
         if (!cancelled) {
@@ -102,7 +113,7 @@ export default function App() {
       const zip = new JSZip();
       await Promise.all(
         manifest.map(async (entry) => {
-          const response = await fetch(`/scape-mod/${entry.path}`);
+          const response = await fetch(`/scape-mod/${entry.fetchPath ?? entry.path}`);
           if (!response.ok) {
             throw new Error(`Failed to fetch ${entry.path}`);
           }
@@ -351,31 +362,51 @@ export default function App() {
         </section>
 
         {/* GitHub Actions Compile Instructions */}
-        <section id="github-build" className="rounded-xl border border-slate-800 bg-[#111827] p-6">
+        <section id="github-build" className="rounded-xl border border-slate-800 bg-[#111827] p-6 space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
               <h2 className="text-xl font-bold text-white">Compile Automatically on GitHub</h2>
               <p className="mt-1 text-sm text-slate-400">
-                No local JDK 25 setup needed. The included <span className="font-mono text-slate-200">.github/workflows/build.yml</span> compiles your JAR in the cloud.
+                Included at <span className="font-mono text-slate-200">.github/workflows/build.yml</span> inside the downloaded ZIP (remember to enable hidden files if copying folders manually on macOS/Linux).
               </p>
             </div>
-            <button
-              type="button"
-              onClick={handleDownloadZip}
-              disabled={downloadingZip || manifest.length === 0}
-              className="inline-flex items-center gap-2 rounded-lg bg-amber-500 px-4 py-2 text-xs font-semibold text-slate-950 hover:bg-amber-400 disabled:opacity-50 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-            >
-              <Download className="h-3.5 w-3.5" />
-              {downloadingZip ? 'Packaging...' : 'Download Mod Repo (.zip)'}
-            </button>
+            <div className="flex flex-wrap items-center gap-2.5">
+              {buildYml && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    const blob = new Blob([buildYml], { type: 'text/yaml' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = 'build.yml';
+                    a.click();
+                    URL.revokeObjectURL(url);
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800 px-3.5 py-2 text-xs font-medium text-slate-100 hover:bg-slate-700 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  <Download className="h-3.5 w-3.5" />
+                  Download build.yml
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={handleDownloadZip}
+                disabled={downloadingZip || manifest.length === 0}
+                className="inline-flex items-center gap-2 rounded-lg bg-amber-500 px-4 py-2 text-xs font-semibold text-slate-950 hover:bg-amber-400 disabled:opacity-50 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                <Download className="h-3.5 w-3.5" />
+                {downloadingZip ? 'Packaging...' : 'Download Mod Repo (.zip)'}
+              </button>
+            </div>
           </div>
 
-          <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-3 border-t border-slate-800 pt-6">
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-3 border-t border-slate-800 pt-6">
             <div>
               <div className="font-mono text-xs font-semibold text-amber-400">01. Extract & Push</div>
               <p className="mt-1.5 text-xs leading-relaxed text-slate-300">
                 Download <span className="font-mono">scape-mod-26.2-github.zip</span>, extract the contents of{' '}
-                <span className="font-mono">scape-mod/</span>, and push to a new GitHub repository.
+                <span className="font-mono">scape-mod/</span> (including hidden <span className="font-mono">.github/</span>), and push to a new GitHub repository.
               </p>
             </div>
             <div>
@@ -393,6 +424,29 @@ export default function App() {
               </p>
             </div>
           </div>
+
+          {buildYml && (
+            <div className="rounded-lg border border-slate-800 bg-[#090d15] overflow-hidden">
+              <div className="flex items-center justify-between border-b border-slate-800 px-4 py-2">
+                <span className="font-mono text-xs text-slate-300">.github/workflows/build.yml</span>
+                <button
+                  type="button"
+                  onClick={async () => {
+                    await navigator.clipboard.writeText(buildYml);
+                    setCopiedYml(true);
+                    setTimeout(() => setCopiedYml(false), 1500);
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded border border-slate-700 bg-slate-800 px-2.5 py-1 text-xs text-slate-200 hover:bg-slate-700 cursor-pointer whitespace-nowrap shrink-0"
+                >
+                  {copiedYml ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
+                  {copiedYml ? 'Copied' : 'Copy build.yml'}
+                </button>
+              </div>
+              <pre className="max-h-72 overflow-auto p-4 font-mono text-xs leading-relaxed text-slate-200 whitespace-pre">
+                <code>{buildYml}</code>
+              </pre>
+            </div>
+          )}
         </section>
       </main>
 

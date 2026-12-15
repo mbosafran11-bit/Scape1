@@ -1,106 +1,127 @@
 [
   {
     "path": ".github/workflows/build.yml",
+    "fetchPath": "_dot_github/workflows/build.yml",
     "size": 1093,
     "binary": false
   },
   {
     "path": "build.gradle",
+    "fetchPath": "build.gradle",
     "size": 1336,
     "binary": false
   },
   {
     "path": "gradle.properties",
+    "fetchPath": "gradle.properties",
     "size": 290,
     "binary": false
   },
   {
     "path": "gradle/wrapper/gradle-wrapper.properties",
+    "fetchPath": "gradle/wrapper/gradle-wrapper.properties",
     "size": 252,
     "binary": false
   },
   {
     "path": "LICENSE",
+    "fetchPath": "LICENSE",
     "size": 1066,
     "binary": false
   },
   {
     "path": "README.md",
+    "fetchPath": "README.md",
     "size": 1912,
     "binary": false
   },
   {
     "path": "settings.gradle",
+    "fetchPath": "settings.gradle",
     "size": 232,
     "binary": false
   },
   {
     "path": "src/main/java/com/scape/cape/CapeFormat.java",
+    "fetchPath": "src/main/java/com/scape/cape/CapeFormat.java",
     "size": 401,
     "binary": false
   },
   {
     "path": "src/main/java/com/scape/cape/CapeManager.java",
+    "fetchPath": "src/main/java/com/scape/cape/CapeManager.java",
     "size": 12934,
     "binary": false
   },
   {
     "path": "src/main/java/com/scape/cape/CapeTextureConverter.java",
+    "fetchPath": "src/main/java/com/scape/cape/CapeTextureConverter.java",
     "size": 9952,
     "binary": false
   },
   {
     "path": "src/main/java/com/scape/gui/CapeIconButton.java",
+    "fetchPath": "src/main/java/com/scape/gui/CapeIconButton.java",
     "size": 2796,
     "binary": false
   },
   {
     "path": "src/main/java/com/scape/gui/SCapeScreen.java",
+    "fetchPath": "src/main/java/com/scape/gui/SCapeScreen.java",
     "size": 20458,
     "binary": false
   },
   {
     "path": "src/main/java/com/scape/mixin/AbstractClientPlayerMixin.java",
+    "fetchPath": "src/main/java/com/scape/mixin/AbstractClientPlayerMixin.java",
     "size": 926,
     "binary": false
   },
   {
     "path": "src/main/java/com/scape/SCapeClient.java",
+    "fetchPath": "src/main/java/com/scape/SCapeClient.java",
     "size": 2188,
     "binary": false
   },
   {
     "path": "src/main/resources/assets/scape/capes/royal_crimson_labymod.png",
+    "fetchPath": "src/main/resources/assets/scape/capes/royal_crimson_labymod.png",
     "size": 2341,
     "binary": true
   },
   {
     "path": "src/main/resources/assets/scape/capes/royal_crimson_skinmc.png",
+    "fetchPath": "src/main/resources/assets/scape/capes/royal_crimson_skinmc.png",
     "size": 705,
     "binary": true
   },
   {
     "path": "src/main/resources/assets/scape/icon.png",
+    "fetchPath": "src/main/resources/assets/scape/icon.png",
     "size": 571427,
     "binary": true
   },
   {
     "path": "src/main/resources/assets/scape/lang/en_us.json",
+    "fetchPath": "src/main/resources/assets/scape/lang/en_us.json",
     "size": 678,
     "binary": false
   },
   {
     "path": "src/main/resources/assets/scape/textures/gui/cape_icon.png",
+    "fetchPath": "src/main/resources/assets/scape/textures/gui/cape_icon.png",
     "size": 5148,
     "binary": true
   },
   {
     "path": "src/main/resources/fabric.mod.json",
+    "fetchPath": "src/main/resources/fabric.mod.json",
     "size": 624,
     "binary": false
   },
   {
     "path": "src/main/resources/scape.mixins.json",
+    "fetchPath": "src/main/resources/scape.mixins.json",
     "size": 210,
     "binary": false
   }

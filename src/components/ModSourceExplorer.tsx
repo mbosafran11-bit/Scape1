@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 
 export interface ModManifestEntry {
   path: string;
+  fetchPath?: string;
   size: number;
   binary: boolean;
 }
@@ -36,7 +37,7 @@ export function ModSourceExplorer({ manifest }: ModSourceExplorerProps) {
     }
     let cancelled = false;
     setLoading(true);
-    fetch(`/scape-mod/${selectedEntry.path}`)
+    fetch(`/scape-mod/${selectedEntry.fetchPath ?? selectedEntry.path}`)
       .then((r) => r.text())
       .then((text) => {
         if (!cancelled) {
@@ -121,7 +122,7 @@ export function ModSourceExplorer({ manifest }: ModSourceExplorerProps) {
           {!selectedEntry ? null : selectedEntry.binary ? (
             <div className="flex h-full min-h-[260px] flex-col items-center justify-center gap-3">
               <img
-                src={`/scape-mod/${selectedEntry.path}`}
+                src={`/scape-mod/${selectedEntry.fetchPath ?? selectedEntry.path}`}
                 alt={selectedEntry.path}
                 referrerPolicy="no-referrer"
                 className="pixelated max-h-56 max-w-full rounded border border-slate-800 bg-[linear-gradient(45deg,#111827_25%,transparent_25%),linear-gradient(-45deg,#111827_25%,transparent_25%),linear-gradient(45deg,transparent_75%,#111827_75%),linear-gradient(-45deg,transparent_75%,#111827_75%)] bg-[length:16px_16px] bg-[position:0_0,0_8px,8px_-8px,-8px_0] p-2"
